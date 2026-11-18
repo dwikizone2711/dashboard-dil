@@ -50,6 +50,12 @@
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby2wyVacT1kFqYt5481dypHMCp5T_Eg_KertLLWXNE0yu3YqKg4RiDNiqKWPlwGvhCxqw/exec';
   const KODE_AKUN_TERIMA_REJECT = '110127'; // Kas Kecil (Suci K) -- penjualan reject selalu masuk sini
+  // DAFTAR CUSTOMER REJECT -- tambah customer di sini (kode = ID Pelanggan di Accurate)
+  // potongan: true = tampilkan kolom potongan pengiriman & makan/minum
+  const CUSTOMER_REJECT = [
+    { nama: 'Zaenal', kode: 'C.00014', potongan: true },
+    { nama: 'ASEP STALL', kode: 'C.00025', potongan: false }
+  ];
   const tg = window.Telegram ? window.Telegram.WebApp : null;
   if (tg) { tg.ready(); tg.expand(); }
   const chatId = new URLSearchParams(window.location.search).get('chatId');
@@ -85,6 +91,12 @@
         <div><div class="nama">${escapeHtml(namaAdmin)}</div><div class="peran">Jual Kawat Reject</div></div>
       </div>
       <div class="field">
+        <label>Customer</label>
+        <select id="inputCustomer">
+          ${CUSTOMER_REJECT.map((c, i) => '<option value="' + i + '">' + escapeHtml(c.nama) + '</option>').join('')}
+        </select>
+      </div>
+      <div class="field">
         <label>Tanggal</label>
         <input type="date" id="inputTanggal">
       </div>
@@ -105,6 +117,7 @@
         <input type="number" id="inputHarga" inputmode="numeric" placeholder="Contoh: 8000" step="100" min="1">
         <div class="live-calc" id="calcTotal" style="display:none"></div>
       </div>
+      <div id="seksiPotongan">
       <div class="divider-section"></div>
       <div class="section-label">Potongan dari Zaenal (opsional)</div>
       <div class="field">
@@ -115,6 +128,7 @@
         <label>Potongan Makan/Minum (Rp)</label>
         <input type="number" id="inputPotonganMakinum" inputmode="numeric" placeholder="0" step="1000" min="0">
         <div class="live-calc" id="calcNet" style="display:none"></div>
+      </div>
       </div>
       <div class="field">
         <label>Uang Masuk ke Akun</label>
@@ -128,6 +142,16 @@
       <button class="submit-btn" id="btnSubmit">Catat Penjualan</button>
     `;
     document.getElementById('inputTanggal').value = todayWIB();
+    document.getElementById('inputCustomer').addEventListener('change', (e) => {
+      const c = CUSTOMER_REJECT[parseInt(e.target.value, 10)];
+      document.getElementById('seksiPotongan').style.display = c.potongan ? 'block' : 'none';
+      if (!c.potongan) {
+        document.getElementById('inputPotonganKirim').value = '';
+        document.getElementById('inputPotonganMakinum').value = '';
+      }
+      updateCalc();
+    });
+    document.getElementById('seksiPotongan').style.display = CUSTOMER_REJECT[0].potongan ? 'block' : 'none';
     document.getElementById('gaugeGroup').addEventListener('click', (e) => {
       const btn = e.target.closest('.choice-btn'); if (!btn) return;
       document.querySelectorAll('#gaugeGroup .choice-btn').forEach(b => b.classList.remove('selected'));
@@ -164,6 +188,9 @@
   function submitData() {
     const errorArea = document.getElementById('errorArea');
     errorArea.innerHTML = '';
+    const cust = CUSTOMER_REJECT[parseInt(document.getElementById('inputCustomer').value, 10)];
+    const customerNama = cust.nama;
+    const customerNo = cust.kode;
     const tanggal = document.getElementById('inputTanggal').value;
     const beratKg = document.getElementById('inputBerat').value;
     const hargaPerKg = document.getElementById('inputHarga').value;
@@ -186,6 +213,8 @@
       + '&gauge=' + encodeURIComponent(state.gauge)
       + '&beratKg=' + encodeURIComponent(beratKg)
       + '&hargaPerKg=' + encodeURIComponent(hargaPerKg)
+      + '&customerNama=' + encodeURIComponent(customerNama)
+      + '&customerNo=' + encodeURIComponent(customerNo)
       + '&namaAdmin=' + encodeURIComponent(namaAdmin)
       + '&tutupStok=' + (tutupStok ? 'true' : 'false')
       + '&tanggal=' + encodeURIComponent(tanggal)
@@ -213,6 +242,7 @@
     let html = '<div class="receipt">';
     html += '<div class="status-badge">✅ Tercatat</div>';
     html += '<div class="receipt-row"><div class="l">No Invoice</div><div class="v">' + escapeHtml(r.noInvoice) + '</div></div>';
+    html += '<div class="receipt-row"><div class="l">Customer</div><div class="v">' + escapeHtml(r.customerNama || '-') + '</div></div>';
     html += '<div class="receipt-row"><div class="l">Tanggal</div><div class="v">' + escapeHtml(r.tanggal || '-') + '</div></div>';
     html += '<div class="receipt-row"><div class="l">Gauge</div><div class="v">BWG' + r.gauge + '</div></div>';
     html += '<div class="receipt-row"><div class="l">Berat</div><div class="v">' + r.beratKg + ' kg</div></div>';
