@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Kasbon DIL</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --bg2: var(--tg-theme-secondary-bg-color, #f2f3f5);
+    --tx: var(--tg-theme-text-color, #111111);
+    --hint: var(--tg-theme-hint-color, #7d8590);
+    --btn: var(--tg-theme-button-color, #2481cc);
+    --btntx: var(--tg-theme-button-text-color, #ffffff);
+    --ok: #1a9b4b; --bad: #d93a3a; --warn: #c98a00;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font: 15px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg2); color: var(--tx); padding-bottom: 40px; }
+  header { padding: 16px 16px 8px; }
+  .hi { font-size: 18px; font-weight: 700; }
+  .sub { color: var(--hint); font-size: 13px; }
+  .tabs { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; }
+  .tab { flex: 0 0 auto; padding: 8px 14px; border-radius: 18px; background: var(--bg); color: var(--tx); font-weight: 600; font-size: 13px; border: 0; }
+  .tab.on { background: var(--btn); color: var(--btntx); }
+  .card { background: var(--bg); margin: 10px 12px; padding: 14px; border-radius: 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 15px; }
+  label { display: block; font-size: 13px; color: var(--hint); margin: 12px 0 4px; }
+  input, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(128,128,128,.35); background: var(--bg); color: var(--tx); font-size: 16px; font-family: inherit; }
+  textarea { min-height: 70px; resize: vertical; }
+  .chips { display: flex; gap: 8px; }
+  .chip { flex: 1; padding: 12px 0; text-align: center; border-radius: 10px; border: 1px solid rgba(128,128,128,.35); font-weight: 700; background: var(--bg); color: var(--tx); font-size: 15px; }
+  .chip.on { background: var(--btn); color: var(--btntx); border-color: var(--btn); }
+  .prev { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg2); font-size: 13px; }
+  .btn { width: 100%; margin-top: 14px; padding: 14px; border: 0; border-radius: 12px; background: var(--btn); color: var(--btntx); font-size: 16px; font-weight: 700; }
+  .btn[disabled] { opacity: .5; }
+  .row2 { display: flex; gap: 8px; margin-top: 12px; }
+  .row2 .btn { margin-top: 0; }
+  .btn.ok { background: var(--ok); color: #fff; }
+  .btn.bad { background: var(--bad); color: #fff; }
+  .btn.ghost { background: var(--bg2); color: var(--tx); }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #fff; }
+  .b-MENUNGGU { background: var(--warn); } .b-DISETUJUI { background: var(--btn); } .b-LUNAS { background: var(--ok); }
+  .b-DITOLAK, .b-DIBATALKAN { background: var(--bad); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .big { font-size: 20px; font-weight: 800; }
+  .muted { color: var(--hint); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  td { padding: 5px 0; border-top: 1px solid rgba(128,128,128,.2); }
+  td:last-child { text-align: right; }
+  .bar { height: 8px; border-radius: 6px; background: var(--bg2); overflow: hidden; margin-top: 8px; }
+  .bar > i { display: block; height: 100%; background: var(--ok); }
+  .err { color: var(--bad); }
+  .empty { text-align: center; color: var(--hint); padding: 30px 12px; }
+
+  .pilih { display:block; width:calc(100% - 24px); margin:10px 12px; padding:16px; border:0; border-radius:14px; background:var(--bg); color:var(--tx); text-align:left; font-family:inherit; }
+  .pilih .jd { font-size:17px; font-weight:800; }
+  .pilih .ds { font-size:13px; color:var(--hint); margin-top:4px; }
+  .pilih .tag { display:inline-block; margin-top:8px; padding:3px 10px; border-radius:10px; font-size:12px; font-weight:700; color:#fff; }
+  .t-ok { background:var(--ok); } .t-warn { background:var(--warn); }
+  .back { display:inline-block; margin:10px 16px 0; color:var(--btn); font-size:14px; text-decoration:none; font-weight:600; }
+</style>
+</head>
+<body>
+<header><div class="hi">Kasbon DIL</div><div class="sub">Pilih jenis kasbon</div></header>
+
+<button class="pilih" onclick="ke('kasbon-mingguan.html')">
+  <div class="jd">💵 Kasbon Mingguan</div>
+  <div class="ds">Ambil dari gaji yang sudah terkumpul minggu ini. Nominal maksimal sebesar gaji tersedia.</div>
+  <span class="tag t-ok">Tanpa persetujuan · langsung dicatat</span>
+</button>
+
+<button class="pilih" onclick="ke('kasbon-pinjaman.html')">
+  <div class="jd">💸 Kasbon Pinjaman</div>
+  <div class="ds">Pinjam di luar gaji, walau gaji belum terkumpul. Dipotong dari gaji tiap Minggu, maksimal 4× cicilan. Potongan mulai Minggu depan.</div>
+  <span class="tag t-warn">⚠ Butuh persetujuan admin</span>
+</button>
+
+<div class="card muted">Kalau punya Kasbon Pinjaman berjalan, sebagian gaji mingguan akan dikunci untuk cicilan dan tidak bisa diambil lewat Kasbon Mingguan.</div>
+
+<script>
+var tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+function ke(page) { location.href = page + location.hash; }
+</script>
+</body>
+</html>
