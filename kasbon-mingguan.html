@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Kasbon DIL</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: var(--tg-theme-bg-color, #ffffff);
+    --bg2: var(--tg-theme-secondary-bg-color, #f2f3f5);
+    --tx: var(--tg-theme-text-color, #111111);
+    --hint: var(--tg-theme-hint-color, #7d8590);
+    --btn: var(--tg-theme-button-color, #2481cc);
+    --btntx: var(--tg-theme-button-text-color, #ffffff);
+    --ok: #1a9b4b; --bad: #d93a3a; --warn: #c98a00;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font: 15px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg2); color: var(--tx); padding-bottom: 40px; }
+  header { padding: 16px 16px 8px; }
+  .hi { font-size: 18px; font-weight: 700; }
+  .sub { color: var(--hint); font-size: 13px; }
+  .tabs { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; }
+  .tab { flex: 0 0 auto; padding: 8px 14px; border-radius: 18px; background: var(--bg); color: var(--tx); font-weight: 600; font-size: 13px; border: 0; }
+  .tab.on { background: var(--btn); color: var(--btntx); }
+  .card { background: var(--bg); margin: 10px 12px; padding: 14px; border-radius: 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 15px; }
+  label { display: block; font-size: 13px; color: var(--hint); margin: 12px 0 4px; }
+  input, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(128,128,128,.35); background: var(--bg); color: var(--tx); font-size: 16px; font-family: inherit; }
+  textarea { min-height: 70px; resize: vertical; }
+  .chips { display: flex; gap: 8px; }
+  .chip { flex: 1; padding: 12px 0; text-align: center; border-radius: 10px; border: 1px solid rgba(128,128,128,.35); font-weight: 700; background: var(--bg); color: var(--tx); font-size: 15px; }
+  .chip.on { background: var(--btn); color: var(--btntx); border-color: var(--btn); }
+  .prev { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg2); font-size: 13px; }
+  .btn { width: 100%; margin-top: 14px; padding: 14px; border: 0; border-radius: 12px; background: var(--btn); color: var(--btntx); font-size: 16px; font-weight: 700; }
+  .btn[disabled] { opacity: .5; }
+  .row2 { display: flex; gap: 8px; margin-top: 12px; }
+  .row2 .btn { margin-top: 0; }
+  .btn.ok { background: var(--ok); color: #fff; }
+  .btn.bad { background: var(--bad); color: #fff; }
+  .btn.ghost { background: var(--bg2); color: var(--tx); }
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #fff; }
+  .b-MENUNGGU { background: var(--warn); } .b-DISETUJUI { background: var(--btn); } .b-LUNAS { background: var(--ok); }
+  .b-DITOLAK, .b-DIBATALKAN { background: var(--bad); }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .big { font-size: 20px; font-weight: 800; }
+  .muted { color: var(--hint); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  td { padding: 5px 0; border-top: 1px solid rgba(128,128,128,.2); }
+  td:last-child { text-align: right; }
+  .bar { height: 8px; border-radius: 6px; background: var(--bg2); overflow: hidden; margin-top: 8px; }
+  .bar > i { display: block; height: 100%; background: var(--ok); }
+  .err { color: var(--bad); }
+  .empty { text-align: center; color: var(--hint); padding: 30px 12px; }
+
+  .pilih { display:block; width:calc(100% - 24px); margin:10px 12px; padding:16px; border:0; border-radius:14px; background:var(--bg); color:var(--tx); text-align:left; font-family:inherit; }
+  .pilih .jd { font-size:17px; font-weight:800; }
+  .pilih .ds { font-size:13px; color:var(--hint); margin-top:4px; }
+  .pilih .tag { display:inline-block; margin-top:8px; padding:3px 10px; border-radius:10px; font-size:12px; font-weight:700; color:#fff; }
+  .t-ok { background:var(--ok); } .t-warn { background:var(--warn); }
+  .back { display:inline-block; margin:10px 16px 0; color:var(--btn); font-size:14px; text-decoration:none; font-weight:600; }
+  .saldo { font-size:28px; font-weight:800; }
+  .lock { margin-top:8px; padding:8px 10px; border-radius:10px; background:var(--bg2); font-size:13px; }
+  .b-Belum { background: var(--warn); } .b-Sudah { background: var(--ok); }
+</style>
+</head>
+<body>
+<a class="back" href="#" onclick="location.href='kasbon.html'+location.hash; return false;">← Menu Kasbon</a>
+<div id="app"><div class="empty">Memuat…</div></div>
+
+<script>
+/* ====== URL Web App Apps Script DIL (sama dengan kasbon-pinjaman.html) ====== */
+var GAS_URL = 'https://script.google.com/macros/s/AKfycby2wyVacT1kFqYt5481dypHMCp5T_Eg_KertLLWXNE0yu3YqKg4RiDNiqKWPlwGvhCxqw/exec';
+/* ============================================================================ */
+
+var tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+var INIT = tg ? tg.initData : '';
+var S = { data: null, tab: null, busy: false };
+var app = document.getElementById('app');
+
+function api(action, data) {
+  return fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: action, initData: INIT, data: data || {} })
+  }).then(function (r) { return r.json(); });
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function rp(n) { return 'Rp' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function fmtTgl(s) { if (!s) return '-'; var p = String(s).substring(0, 10).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+function notif(msg) { if (tg && tg.showAlert) tg.showAlert(msg); else alert(msg); }
+function konfirm(msg, cb) { if (tg && tg.showConfirm) tg.showConfirm(msg, function (y) { if (y) cb(); }); else if (confirm(msg)) cb(); }
+
+function muat() {
+  return api('kasbon_mingguan_init').then(function (r) {
+    if (!r.ok) { app.innerHTML = '<div class="card err">' + esc(r.pesan || 'Gagal memuat.') + '</div>'; return; }
+    S.data = r; render();
+  }).catch(function (e) { app.innerHTML = '<div class="card err">Gagal terhubung: ' + esc(e.message) + '</div>'; });
+}
+
+function render() {
+  var d = S.data, h = '';
+  h += '<header><div class="hi">Halo, ' + esc(d.nama) + '</div><div class="sub">Kasbon Mingguan DIL · diambil dari gaji terkumpul, tanpa persetujuan</div></header>';
+  var tabs = [];
+  if (d.terdaftar) { tabs.push(['ajukan', 'Ambil Kasbon']); tabs.push(['riwayat', 'Riwayat']); }
+  if (d.admin) tabs.push(['transfer', 'Perlu Transfer (' + d.belumTransfer.length + ')']);
+
+  if (!tabs.length) {
+    h += '<div class="card"><h3>Akun belum terdaftar</h3>ID Telegram kamu: <b>' + esc(d.chatId) + '</b><br><span class="muted">Kirim ID ini ke admin supaya didaftarkan, lalu buka lagi.</span></div>';
+    app.innerHTML = h; return;
+  }
+  if (!S.tab || !tabs.some(function (t) { return t[0] === S.tab; })) {
+    S.tab = (d.admin && d.belumTransfer.length) ? 'transfer' : tabs[0][0];
+  }
+  h += '<div class="tabs">' + tabs.map(function (t) {
+    return '<button class="tab' + (S.tab === t[0] ? ' on' : '') + '" onclick="pilihTab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>';
+  }).join('') + '</div>';
+  if (S.tab === 'ajukan') h += vAjukan();
+  else if (S.tab === 'riwayat') h += vRiwayat();
+  else h += vTransfer();
+  app.innerHTML = h;
+}
+function pilihTab(t) { S.tab = t; render(); }
+
+function vAjukan() {
+  var d = S.data;
+  var h = '<div class="card"><div class="muted">Kasbon tersedia</div><div class="saldo">' + rp(d.saldo) + '</div>';
+  h += '<div class="muted">Gaji terkumpul ' + rp(d.saldoBruto) + (d.periode ? ' · ' + esc(d.periode) : '') + '</div>';
+  if (d.kunci > 0) h += '<div class="lock">🔒 ' + rp(d.kunci) + ' dikunci untuk cicilan Kasbon Pinjaman yang jatuh tempo Minggu ini.</div>';
+  h += '</div>';
+  if (d.saldo <= 0) {
+    h += '<div class="card muted">Belum ada gaji yang bisa dikasbon. Kalau butuh dana lebih, pakai <b>Kasbon Pinjaman</b> (butuh persetujuan admin).</div>';
+    return h;
+  }
+  h += '<div class="card"><label>Nominal kasbon (Rp)</label><input id="nom" type="number" inputmode="numeric" placeholder="contoh 100000" oninput="cekNom()">';
+  h += '<div class="muted" id="cek" style="margin-top:6px"></div>';
+  h += '<button class="btn" id="btnA" onclick="ajukan()">Ajukan Kasbon</button></div>';
+  return h;
+}
+function cekNom() {
+  var v = Math.round(Number(document.getElementById('nom').value) || 0), el = document.getElementById('cek');
+  if (v > S.data.saldo) el.innerHTML = '<span class="err">Melebihi kasbon tersedia (' + rp(S.data.saldo) + ')</span>';
+  else if (v > 0) el.textContent = 'Akan diajukan ' + rp(v) + '. Admin lalu transfer ke rekening kamu.';
+  else el.textContent = '';
+}
+function ajukan() {
+  var v = Math.round(Number(document.getElementById('nom').value) || 0);
+  if (!(v > 0)) return notif('Isi nominal dulu.');
+  if (v > S.data.saldo) return notif('Melebihi kasbon tersedia.');
+  konfirm('Ajukan kasbon ' + rp(v) + '?', function () {
+    if (S.busy) return; S.busy = true;
+    document.getElementById('btnA').disabled = true;
+    api('kasbon_mingguan_ajukan', { nominal: v }).then(function (r) {
+      S.busy = false; notif(r.pesan || (r.ok ? 'Berhasil' : 'Gagal')); muat();
+    }).catch(function (e) { S.busy = false; notif('Gagal terhubung: ' + e.message); muat(); });
+  });
+}
+
+function vRiwayat() {
+  var r = S.data.riwayat;
+  if (!r.length) return '<div class="empty">Belum ada kasbon.</div>';
+  return r.map(function (x) {
+    var sudah = String(x.status).indexOf('Sudah') === 0;
+    return '<div class="card"><div class="top"><div><div class="big">' + rp(x.nominal) + '</div><div class="muted">' + esc(x.id) + ' · ' + fmtTgl(x.tanggal) +
+      '</div></div><span class="badge ' + (sudah ? 'b-Sudah' : 'b-Belum') + '">' + (sudah ? 'Ditransfer' : 'Menunggu transfer') + '</span></div></div>';
+  }).join('');
+}
+
+function vTransfer() {
+  var r = S.data.belumTransfer;
+  if (!r.length) return '<div class="empty">Tidak ada kasbon yang menunggu transfer. 🎉</div>';
+  return r.map(function (x) {
+    return '<div class="card"><div class="top"><div><div class="big">' + rp(x.nominal) + '</div><div class="muted"><b>' + esc(x.nama) + '</b> · ' + esc(x.id) + ' · ' + fmtTgl(x.tanggal) +
+      '</div></div></div><button class="btn ok" onclick="transfer(\'' + esc(x.id) + '\',\'' + esc(x.nama) + '\',' + x.nominal + ')">✅ Sudah Ditransfer</button></div>';
+  }).join('');
+}
+function transfer(id, nama, nominal) {
+  konfirm('Tandai ' + rp(nominal) + ' untuk ' + nama + ' sudah ditransfer? Jurnal Accurate akan dibuat.', function () {
+    if (S.busy) return; S.busy = true;
+    api('kasbon_mingguan_transfer', { id: id }).then(function (r) {
+      S.busy = false; notif(r.pesan || (r.ok ? 'Berhasil' : 'Gagal')); muat();
+    }).catch(function (e) { S.busy = false; notif('Gagal terhubung: ' + e.message); muat(); });
+  });
+}
+
+muat();
+</script>
+</body>
+</html>
